@@ -1,2 +1,2 @@
-# Netlify redirects for Decap CMS
+# Netlify redirects for SPA admin dashboard
 /admin/*  /admin/index.html  200

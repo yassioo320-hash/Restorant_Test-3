@@ -1,6 +1,4 @@
 // ===== Configuration =====
-const MENU_JSON = 'data/menu.json';
-
 const CATEGORY_ICONS = {
   'المقبلات': '🥗',
   'الأطباق الرئيسية': '🍲',
@@ -20,18 +18,32 @@ let allItems = [];
 let allCategories = [];
 let currentCategory = 'all';
 
-// ===== Fetch Menu Data =====
+// ===== Fetch Menu Data from Supabase =====
 async function fetchMenu() {
   const loading = document.getElementById('loadingState');
   const grid = document.getElementById('menuGrid');
 
   try {
-    const res = await fetch(`${MENU_JSON}?t=${Date.now()}`);
-    if (!res.ok) throw new Error('Failed to load menu data');
-    const data = await res.json();
+    // Fetch categories
+    const { data: catData, error: catError } = await supabaseClient
+      .from('categories')
+      .select('name')
+      .order('id');
 
-    allCategories = data.categories || [];
-    allItems = data.items || [];
+    if (catError) throw catError;
+    allCategories = catData.map(c => c.name);
+
+    // Fetch menu items
+    const { data: itemsData, error: itemsError } = await supabaseClient
+      .from('menu_items')
+      .select('*')
+      .order('id');
+
+    if (itemsError) throw itemsError;
+    allItems = itemsData.map(item => ({
+      ...item,
+      tags: item.tags || []
+    }));
 
     loading.style.display = 'none';
     init();
@@ -41,7 +53,7 @@ async function fetchMenu() {
       <div class="empty-state">
         <div class="empty-icon">⚠️</div>
         <h3>تعذر تحميل القائمة</h3>
-        <p>تأكد من وجود ملف data/menu.json وسلامة صيغته.</p>
+        <p>تأكد من إعدادات Supabase وسلامة الاتصال.</p>
       </div>
     `;
   }
@@ -144,7 +156,7 @@ function renderMenu(searchTerm = '') {
         <h3 class="card-name">${item.name}</h3>
         <p class="card-desc">${item.description}</p>
         <div class="card-footer">
-          <span class="card-price">${item.price.toFixed(2)}</span>
+          <span class="card-price">${parseFloat(item.price).toFixed(2)}</span>
           <div class="card-tags">${tagsHTML}</div>
         </div>
       </div>

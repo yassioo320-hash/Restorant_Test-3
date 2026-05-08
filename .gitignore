@@ -10,3 +10,6 @@ Thumbs.dbgit
 # Temporary
 *.tmp
 *.log
+
+# Environment
+.env

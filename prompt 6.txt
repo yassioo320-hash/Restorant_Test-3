@@ -1,0 +1,98 @@
+I already have an existing restaurant website project with all source files ready.
+
+Your task is to MODIFY the CURRENT PROJECT FILES directly and migrate the project from:
+
+* Netlify Identity
+* Decap CMS (Netlify CMS)
+* Git-based content management
+
+TO:
+
+* Supabase Authentication
+* Supabase Database
+* Supabase Storage
+* Custom Admin Dashboard
+
+IMPORTANT:
+Do NOT create a completely new project from scratch.
+You must refactor and modify the EXISTING FILES and EXISTING STRUCTURE of the current project.
+
+PROJECT CONTEXT:
+
+* Arabic restaurant menu website
+* Existing frontend UI/design should remain unchanged
+* Existing menu system currently uses menu.json
+* Existing admin uses Decap CMS
+* Existing deployment was on Netlify
+
+YOUR TASKS:
+
+1. Analyze the existing project structure automatically
+
+2. Remove ALL old Netlify CMS / Identity logic:
+
+* Remove Decap CMS
+* Remove admin/config.yml
+* Remove netlify-identity-widget
+* Remove Git Gateway logic
+* Remove old auth/recovery code
+
+3. Integrate Supabase:
+
+* Configure Supabase client
+* Add authentication
+* Add session persistence
+* Add login/logout
+* Add forgot password flow
+* Add password reset flow
+
+4. Create Supabase database schema:
+
+* categories table
+* menu_items table
+
+5. Migrate existing menu.json data into Supabase tables
+
+6. Replace old admin with:
+
+* Modern Arabic admin dashboard
+* Protected admin routes/pages
+* CRUD operations for menu items
+* Category management
+* Availability toggle
+* Image upload using Supabase Storage
+
+7. Keep current frontend design and styling
+
+* Keep Arabic RTL layout
+* Keep Cairo font
+* Keep current restaurant branding
+
+8. Refactor project cleanly:
+
+* Reuse existing components/files when possible
+* Keep code modular and production-ready
+* Add comments for important sections
+
+9. Generate:
+
+* SQL schema
+* Environment variable examples
+* Supabase setup instructions
+* Deployment instructions for Vercel or Netlify
+
+10. Ensure the final project works completely:
+
+* Admin login works
+* Password reset works
+* Image upload works
+* CRUD works
+* Frontend reads data dynamically from Supabase
+
+OUTPUT REQUIREMENTS:
+
+* Modify current files directly
+* Show all changed files
+* Explain each major change briefly
+* Keep project structure clean
+* Make deployment-ready production code

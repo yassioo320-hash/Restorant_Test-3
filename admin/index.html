@@ -3,35 +3,255 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>لوحة تحكم</title>
-
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>لوحة تحكم رستورانت</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 
-  <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <!-- ===== Login Page ===== -->
+  <div id="loginPage" class="auth-page">
+    <div class="auth-container">
+      <div class="auth-logo">
+        <span class="logo-icon">م</span>
+        <h1>ملك السوري</h1>
+        <p class="auth-tagline">لوحة التحكم</p>
+      </div>
 
-  <script>
-    if (window.netlifyIdentity) {
+      <form id="loginForm" class="auth-form">
+        <h2>تسجيل الدخول</h2>
 
-      window.netlifyIdentity.init();
+        <div class="form-group">
+          <label for="loginEmail">البريد الإلكتروني</label>
+          <input type="email" id="loginEmail" required placeholder="example@email.com">
+        </div>
 
-      window.netlifyIdentity.on("login", () => {
-        document.location.href = "/admin/";
-      });
+        <div class="form-group">
+          <label for="loginPassword">كلمة المرور</label>
+          <input type="password" id="loginPassword" required placeholder="********">
+        </div>
 
-      window.netlifyIdentity.on("logout", () => {
-        document.location.href = "/";
-      });
+        <button type="submit" class="btn btn-primary" id="loginBtn">دخول</button>
 
-      window.netlifyIdentity.on("recovery", () => {
-        console.log("Recovery mode");
-      });
+        <p class="auth-switch">
+          <a href="#" id="showForgot">نسيت كلمة المرور؟</a>
+        </p>
 
-    }
-  </script>
+        <div id="loginError" class="alert alert-error hidden"></div>
+        <div id="loginSuccess" class="alert alert-success hidden"></div>
+      </form>
 
-  <script src="https://unpkg.com/decap-cms@3.1.0/dist/decap-cms.js"></script>
+      <!-- Forgot Password Form -->
+      <form id="forgotForm" class="auth-form hidden">
+        <h2>إعادة تعيين كلمة المرور</h2>
+        <p class="auth-desc">أدخل بريدك الإلكتروني وسنرسل لك رابط إعادة التعيين.</p>
 
+        <div class="form-group">
+          <label for="forgotEmail">البريد الإلكتروني</label>
+          <input type="email" id="forgotEmail" required placeholder="example@email.com">
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="forgotBtn">إرسال رابط التعيين</button>
+
+        <p class="auth-switch">
+          <a href="#" id="showLogin">العودة لتسجيل الدخول</a>
+        </p>
+
+        <div id="forgotError" class="alert alert-error hidden"></div>
+        <div id="forgotSuccess" class="alert alert-success hidden"></div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== Dashboard Page ===== -->
+  <div id="dashboardPage" class="dashboard hidden">
+    <!-- Navbar -->
+    <nav class="dash-nav">
+      <div class="dash-nav-container">
+        <a href="#" class="dash-logo">
+          <span class="logo-icon">م</span>
+          لوحة التحكم
+        </a>
+        <div class="dash-nav-actions">
+          <a href="../" class="btn btn-ghost" target="_blank">عرض الموقع</a>
+          <button class="btn btn-outline" id="logoutBtn">تسجيل خروج</button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="dash-main">
+      <div class="dash-container">
+        <!-- Header -->
+        <div class="dash-header">
+          <div>
+            <h1 class="dash-title">إدارة القائمة</h1>
+            <p class="dash-subtitle">أضف، عدل، أو احذف أصناف القائمة</p>
+          </div>
+          <button class="btn btn-primary" id="addItemBtn">
+            + إضافة صنف جديد
+          </button>
+        </div>
+
+        <!-- Tabs -->
+        <div class="dash-tabs">
+          <button class="dash-tab active" data-tab="items">الأصناف</button>
+          <button class="dash-tab" data-tab="categories">الفئات</button>
+        </div>
+
+        <!-- Items Tab -->
+        <div id="tabItems" class="dash-tab-content">
+          <div class="dash-toolbar">
+            <div class="search-bar">
+              <input type="text" id="adminSearch" placeholder="ابحث في الأصناف...">
+            </div>
+            <select id="filterCategory">
+              <option value="all">كل الفئات</option>
+            </select>
+            <select id="filterAvailable">
+              <option value="all">الكل</option>
+              <option value="true">متاح</option>
+              <option value="false">غير متاح</option>
+            </select>
+          </div>
+          <div id="itemsTable" class="dash-table-container">
+            <!-- Items loaded here -->
+          </div>
+        </div>
+
+        <!-- Categories Tab -->
+        <div id="tabCategories" class="dash-tab-content hidden">
+          <div class="dash-toolbar">
+            <button class="btn btn-primary" id="addCategoryBtn">+ إضافة فئة</button>
+          </div>
+          <div id="categoriesTable" class="dash-table-container">
+            <!-- Categories loaded here -->
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- ===== Add/Edit Item Modal ===== -->
+    <div id="itemModal" class="modal hidden">
+      <div class="modal-overlay"></div>
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modalTitle">إضافة صنف جديد</h2>
+          <button class="modal-close" id="closeModal">&times;</button>
+        </div>
+        <form id="itemForm">
+          <input type="hidden" id="itemId">
+
+          <div class="form-group">
+            <label for="itemName">اسم الطبق *</label>
+            <input type="text" id="itemName" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="itemCategory">الفئة *</label>
+              <select id="itemCategory" required>
+                <option value="">اختر الفئة</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="itemPrice">السعر *</label>
+              <input type="number" id="itemPrice" step="0.01" min="0" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="itemDescription">الوصف *</label>
+            <textarea id="itemDescription" rows="3" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="itemImage">صورة الطبق</label>
+            <input type="file" id="itemImage" accept="image/*">
+            <div id="imagePreview" class="image-preview hidden"></div>
+            <input type="hidden" id="itemImageUrl">
+            <small class="form-hint">الحد الأقصى 5 ميجابايت. الصيغ المدعومة: JPG, PNG, WebP, SVG</small>
+          </div>
+
+          <div class="form-group">
+            <label>الوسوم</label>
+            <div class="tags-checkboxes" id="tagsCheckboxes">
+              <label><input type="checkbox" value="popular"> شائع</label>
+              <label><input type="checkbox" value="best-seller"> الأكثر مبيعاً</label>
+              <label><input type="checkbox" value="new"> جديد</label>
+              <label><input type="checkbox" value="spicy"> حار</label>
+              <label><input type="checkbox" value="chef-special"> خاص الشيف</label>
+              <label><input type="checkbox" value="vegetarian"> نباتي</label>
+              <label><input type="checkbox" value="vegan"> نباتي صرف</label>
+              <label><input type="checkbox" value="gluten-free"> خالي من الجلوتين</label>
+              <label><input type="checkbox" value="healthy"> صحي</label>
+              <label><input type="checkbox" value="traditional"> تقليدي</label>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="checkbox-label">
+              <input type="checkbox" id="itemAvailable" checked>
+              متاح في القائمة
+            </label>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" id="cancelModal">إلغاء</button>
+            <button type="submit" class="btn btn-primary" id="saveItemBtn">حفظ</button>
+          </div>
+
+          <div id="itemFormError" class="alert alert-error hidden"></div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== Add Category Modal ===== -->
+    <div id="categoryModal" class="modal hidden">
+      <div class="modal-overlay"></div>
+      <div class="modal-content modal-sm">
+        <div class="modal-header">
+          <h2>إضافة فئة جديدة</h2>
+          <button class="modal-close" id="closeCategoryModal">&times;</button>
+        </div>
+        <form id="categoryForm">
+          <div class="form-group">
+            <label for="categoryName">اسم الفئة *</label>
+            <input type="text" id="categoryName" required placeholder="مثال: المقبلات">
+          </div>
+          <div id="categoryFormError" class="alert alert-error hidden"></div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-outline" id="cancelCategoryModal">إلغاء</button>
+            <button type="submit" class="btn btn-primary">إضافة</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- ===== Delete Confirmation Modal ===== -->
+    <div id="deleteModal" class="modal hidden">
+      <div class="modal-overlay"></div>
+      <div class="modal-content modal-sm">
+        <div class="modal-header">
+          <h2>تأكيد الحذف</h2>
+          <button class="modal-close" id="closeDeleteModal">&times;</button>
+        </div>
+        <p class="delete-confirm-text">هل أنت متأكد من حذف "<span id="deleteItemName"></span>"؟ لا يمكن التراجع عن هذا الإجراء.</p>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" id="cancelDeleteModal">إلغاء</button>
+          <button type="button" class="btn btn-danger" id="confirmDeleteBtn">حذف</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== Toast Notifications ===== -->
+    <div id="toastContainer" class="toast-container"></div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="../supabase-config.js"></script>
+  <script src="app.js"></script>
 </body>
 </html>
